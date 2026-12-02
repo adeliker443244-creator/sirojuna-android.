@@ -1,0 +1,49 @@
+
+name: Build APK SIROJUNA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode SIROJUNA
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Siapkan proyek Android
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev @capacitor/cli@7
+          mkdir -p www
+          cp SIROJUNA_ANDROID_SIROJUNA.html www/index.html
+          echo '{"appId":"id.sirojuna.app","appName":"SIROJUNA","webDir":"www"}' > capacitor.config.json
+          npx cap add android
+
+      - name: Bangun APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIROJUNA-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
